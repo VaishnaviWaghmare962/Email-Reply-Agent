@@ -1,0 +1,226 @@
+{
+  "name": "My workflow 3",
+  "nodes": [
+    {
+      "parameters": {
+        "options": {}
+      },
+      "type": "@n8n/n8n-nodes-langchain.chatTrigger",
+      "typeVersion": 1.4,
+      "position": [
+        0,
+        0
+      ],
+      "id": "5625649e-38b3-4fb1-8765-f97d2ee637eb",
+      "name": "When chat message received",
+      "webhookId": "e0e71cc4-53bd-4fb0-9e4d-38e01227dfa5"
+    },
+    {
+      "parameters": {
+        "operation": "getAll",
+        "limit": 5,
+        "filters": {
+          "labelIds": [
+            "UNREAD"
+          ]
+        }
+      },
+      "type": "n8n-nodes-base.gmail",
+      "typeVersion": 2.2,
+      "position": [
+        208,
+        0
+      ],
+      "id": "b62b1239-55ac-48ac-9403-8179252def59",
+      "name": "Get many messages",
+      "webhookId": "a383f5ff-c911-4479-8cb7-cf5823bfa4b5",
+      "credentials": {
+        "gmailOAuth2": {
+          "id": "ojVpahH7UOEl56TW",
+          "name": "Gmail account 3"
+        }
+      }
+    },
+    {
+      "parameters": {
+        "operation": "get",
+        "messageId": "={{ $json.id }}"
+      },
+      "type": "n8n-nodes-base.gmail",
+      "typeVersion": 2.2,
+      "position": [
+        416,
+        0
+      ],
+      "id": "36dfb1f7-1520-4b2d-86a7-555532c3558a",
+      "name": "Get a message",
+      "webhookId": "8a612cb0-d93a-4ad6-95e2-31e8250537d8",
+      "credentials": {
+        "gmailOAuth2": {
+          "id": "ojVpahH7UOEl56TW",
+          "name": "Gmail account 3"
+        }
+      }
+    },
+    {
+      "parameters": {
+        "promptType": "define",
+        "text": "=Please use this as reply outline -Hello ! I have read your email I will go through the details and reply as soon as possible.\nReply on this id :-\n {{ $json.id }}",
+        "options": {}
+      },
+      "type": "@n8n/n8n-nodes-langchain.agent",
+      "typeVersion": 3.1,
+      "position": [
+        624,
+        0
+      ],
+      "id": "c6fbc0e6-6540-4650-946c-e736cb149e49",
+      "name": "AI Agent"
+    },
+    {
+      "parameters": {
+        "options": {}
+      },
+      "type": "@n8n/n8n-nodes-langchain.lmChatGoogleGemini",
+      "typeVersion": 1,
+      "position": [
+        496,
+        208
+      ],
+      "id": "8e60b4c0-eaa9-4a56-bb99-b39076527097",
+      "name": "Google Gemini Chat Model",
+      "credentials": {
+        "googlePalmApi": {
+          "id": "4PwimkwabvLY9H67",
+          "name": "Google Gemini(PaLM) Api account 6"
+        }
+      }
+    },
+    {
+      "parameters": {
+        "operation": "markAsRead",
+        "messageId": "={{ $('Get a message').item.json.threadId }}"
+      },
+      "type": "n8n-nodes-base.gmail",
+      "typeVersion": 2.2,
+      "position": [
+        976,
+        16
+      ],
+      "id": "dc4591e9-4860-455a-9639-0bb717ce53e8",
+      "name": "Mark a message as read",
+      "webhookId": "7466e5e5-58b1-4441-87b1-42f2acf02d9d",
+      "credentials": {
+        "gmailOAuth2": {
+          "id": "ojVpahH7UOEl56TW",
+          "name": "Gmail account 3"
+        }
+      }
+    },
+    {
+      "parameters": {
+        "sendTo": "={{ $('Get a message').item.json.From }}",
+        "subject": "Message reply ai agent testing",
+        "message": "={{ $('Get a message').item.json.snippet }}",
+        "options": {}
+      },
+      "type": "n8n-nodes-base.gmail",
+      "typeVersion": 2.2,
+      "position": [
+        1184,
+        16
+      ],
+      "id": "9b509317-5711-4fb2-a8bc-dc97490bbf04",
+      "name": "Send a message",
+      "webhookId": "f23a583e-cd30-4f48-9776-7a951db1c0d5",
+      "credentials": {
+        "gmailOAuth2": {
+          "id": "ojVpahH7UOEl56TW",
+          "name": "Gmail account 3"
+        }
+      }
+    }
+  ],
+  "pinData": {},
+  "connections": {
+    "When chat message received": {
+      "main": [
+        [
+          {
+            "node": "Get many messages",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Get many messages": {
+      "main": [
+        [
+          {
+            "node": "Get a message",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Get a message": {
+      "main": [
+        [
+          {
+            "node": "AI Agent",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "AI Agent": {
+      "main": [
+        [
+          {
+            "node": "Mark a message as read",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Google Gemini Chat Model": {
+      "ai_languageModel": [
+        [
+          {
+            "node": "AI Agent",
+            "type": "ai_languageModel",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Mark a message as read": {
+      "main": [
+        [
+          {
+            "node": "Send a message",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    }
+  },
+  "active": false,
+  "settings": {
+    "executionOrder": "v1",
+    "binaryMode": "separate",
+    "availableInMCP": false
+  },
+  "versionId": "a3a74842-4f49-4f5e-a958-d957f937475a",
+  "meta": {
+    "templateCredsSetupCompleted": true,
+    "instanceId": "2fbcdc0213969c5bc23ace3e7766c0cda17c72fc349ff75ced425578610d7f61"
+  },
+  "id": "KHWlZyxFxRJ3VlyO",
+  "tags": []
+}
